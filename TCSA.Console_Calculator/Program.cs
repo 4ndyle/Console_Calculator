@@ -1,8 +1,9 @@
 ﻿
+using CalculatorLibrary;
 using System.Text.RegularExpressions;
-using TCSA.Console_Calculator;
 
 bool endApp = false;
+Calculator calculator = new Calculator();
 
 Console.WriteLine("Console Calculator in C#\r");
 Console.WriteLine("------------------------\n");
@@ -51,7 +52,7 @@ while (!endApp)
         try
         {
             double result = double.NaN;
-            result = Calculator.DoOperation(num1, num2, op);
+            result = calculator.DoOperation(num1, num2, op);
 
             if (double.IsNaN(result))
             {
