@@ -1,46 +1,72 @@
-﻿using System.Diagnostics;
+﻿using Newtonsoft.Json;
+
 namespace CalculatorLibrary;
 
 public class Calculator
 {
+    JsonWriter jsonWriter;
+
     public Calculator()
     {
-        StreamWriter logFIle = File.CreateText("calcuatorlog.txt");
-        Trace.Listeners.Add(new TextWriterTraceListener(logFIle));
-        Trace.AutoFlush = true;
-        Trace.WriteLine("Starting Calculator Log");
-        Trace.WriteLine($"Started {System.DateTime.Now.ToString()}");
+        StreamWriter logFile = File.CreateText("calcuatorlog.json");
+        logFile.AutoFlush = true;
+        jsonWriter = new JsonTextWriter(logFile);
+        jsonWriter.Formatting = Formatting.Indented;
+        jsonWriter.WriteStartObject();
+        jsonWriter.WritePropertyName("Operations");
+        jsonWriter.WriteStartArray();
     }
 
     public double DoOperation(double num1, double num2, string operation)
     {
         double result = double.NaN;
+        jsonWriter.WriteStartObject();
+
+        jsonWriter.WritePropertyName("Operand1");
+        jsonWriter.WriteValue(num1);
+        
+        jsonWriter.WritePropertyName("Operand2");
+        jsonWriter.WriteValue(num2);
+
+        jsonWriter.WritePropertyName("Operation");
 
         switch (operation)
         {
             case "a":
                 result = num1 + num2;
-                Trace.WriteLine($"{num1} + {num2} = {result}");
+                jsonWriter.WriteValue("Add");
                 break;
             case "s":
                 result = num1 - num2;
-                Trace.WriteLine($"{num1} - {num2} = {result}");
+                jsonWriter.WriteValue("Subract");
                 break;
             case "m":
                 result = num1 * num2;
-                Trace.WriteLine($"{num1} * {num2} = {result}");
+                jsonWriter.WriteValue("Multiply");
                 break;
             case "d":
                 if (num2 != 0)
                 {
                     result = num1 / num2;
-                    Trace.WriteLine($"{num1} / {num2} = {result}");
+                    jsonWriter.WriteValue("Divide");
                 }
                 break;
             default:
                 break;
         }
 
+        jsonWriter.WritePropertyName("Result");
+        jsonWriter.WriteValue(result);
+
+        jsonWriter.WriteEndObject();
+
         return result;
     }
+
+    public void Finish()
+    {
+        jsonWriter.WriteEndArray();
+        jsonWriter.WriteEndObject();
+        jsonWriter.Close();
+    } 
 }

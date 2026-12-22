@@ -89,5 +89,7 @@ while (!endApp)
     }
 }
 
+calculator.Finish();
+
 Console.WriteLine("Press any key to close the Calculator console app...");
 Console.ReadKey();
